@@ -1,7 +1,7 @@
-package com.siad.education.controller;
+package sn.siad.controller;
 
-import com.siad.education.model.Avis;
-import com.siad.education.service.AvisService;
+import sn.siad.model.Avis;
+import sn.siad.service.AvisService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,5 +21,11 @@ public class AvisController {
     @GetMapping("/rapport/{rapportId}/type/{type}")
     public List<Avis> getAvisByRapportAndType(@PathVariable Long rapportId, @PathVariable String type) {
         return avisService.getAvisByRapportAndType(rapportId, type);
+    }
+
+    // Nouvel endpoint pour récupérer tous les avis d'un type donné (ex: ETAB_TO_INSPECTION)
+    @GetMapping("/type/{type}")
+    public List<Avis> getAvisByType(@PathVariable String type) {
+        return avisService.getAvisByType(type);
     }
 }

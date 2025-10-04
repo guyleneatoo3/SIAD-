@@ -1,4 +1,9 @@
+import 'dart:convert';
+
+import 'package:decision_aide_frontend/modeles/decision.dart';
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import '../../modeles/decision.dart';
 import '../../routes.dart';
 import '../../services/api_service.dart';
 import '../../services/rapport_service.dart';
@@ -14,58 +19,31 @@ class DashboardInspection extends StatefulWidget {
 }
 
 class _DashboardInspectionState extends State<DashboardInspection> {
+  Future<List<DecisionModele>> _chargerDecisionsPubliees() async {
+    try {
+      final res = await ApiService().get('/api/public/decisions');
+      if (res.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
+        return data
+            .map((e) => DecisionModele.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (e) {
+      print('Erreur lors du chargement des décisions: $e');
+    }
+    return [];
+  }
   final ApiService _api = ApiService();
   late Future<Map<String, dynamic>?> _profilFuture;
   late Future<Map<String, dynamic>> _statsFuture;
-  Future<List<Map<String, dynamic>>>? _commentairesFuture;
+  Future<List<Map<String, dynamic>>>? _tousAvisFuture;
 
   @override
   void initState() {
     super.initState();
     _profilFuture = _api.profilActuel();
     _statsFuture = _api.getStatsDashboardInspection();
-    // Les commentaires sont chargés après sélection d'un rapport
-    _commentairesFuture = null;
-  }
-
-  void _chargerCommentaires(int rapportId) {
-    setState(() {
-      _commentairesFuture =
-          RapportService().listerCommentairesEtablissements(rapportId);
-    });
-  }
-
-  Future<void> _showCommentDialog(BuildContext context, int? rapportId) async {
-    final TextEditingController controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Rédiger un avis à envoyer au ministère'),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(hintText: 'Votre avis'),
-          maxLines: 4,
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, null), child: Text('Annuler')),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, controller.text),
-              child: Text('Envoyer')),
-        ],
-      ),
-    );
-    if (result != null && result.trim().isNotEmpty && rapportId != null) {
-      final success = await RapportService()
-          .envoyerCommentaireAuMinistere(rapportId, result.trim());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(success
-              ? 'Avis envoyé au ministère'
-              : 'Échec de l\'envoi de l\'avis'),
-        ),
-      );
-    }
+    _tousAvisFuture = RapportService().listerAvisParType('ETAB_TO_INSPECTION');
   }
 
   @override
@@ -193,6 +171,44 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                       childAspectRatio: 1.2,
                       children: [
                         _buildActionCard(
+                          'Décisions publiées',
+                          Icons.campaign,
+                          Colors.orange,
+                          () async {
+                            final decisions = await _chargerDecisionsPubliees();
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('Décisions publiées'),
+                                content: SizedBox(
+                                  width: 350,
+                                  child: decisions.isEmpty
+                                      ? const Text('Aucune décision publiée.')
+                                      : ListView.separated(
+                                          shrinkWrap: true,
+                                          itemCount: decisions.length,
+                                          separatorBuilder: (c, i) => const Divider(),
+                                          itemBuilder: (c, i) {
+                                            final d = decisions[i];
+                                            return ListTile(
+                                              leading: const Icon(Icons.campaign, color: Colors.orange),
+                                              title: Text(d.titre),
+                                              subtitle: Text(d.contenu),
+                                            );
+                                          },
+                                        ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).pop(),
+                                    child: const Text('Fermer'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        _buildActionCard(
                           'Valider établissements',
                           Icons.verified_user,
                           Colors.green,
@@ -225,15 +241,19 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                   ),
                                 ),
                                 Expanded(
-                                  child: FutureBuilder<List<RapportAnalyseModele>>(
+                                  child:
+                                      FutureBuilder<List<RapportAnalyseModele>>(
                                     future: RapportService().lister(),
                                     builder: (context, snap) {
-                                      if (snap.connectionState != ConnectionState.done) {
-                                        return Center(child: CircularProgressIndicator());
+                                      if (snap.connectionState !=
+                                          ConnectionState.done) {
+                                        return Center(
+                                            child: CircularProgressIndicator());
                                       }
                                       final rapports = snap.data ?? [];
                                       if (rapports.isEmpty) {
-                                        return Text('Aucun rapport disponible.');
+                                        return Text(
+                                            'Aucun rapport disponible.');
                                       }
                                       return ListView.builder(
                                         shrinkWrap: true,
@@ -245,7 +265,9 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                               title: Text(rapport.titre),
                                               subtitle: Text(
                                                 rapport.contenu.length > 60
-                                                    ? rapport.contenu.substring(0, 60) + '...'
+                                                    ? rapport.contenu
+                                                            .substring(0, 60) +
+                                                        '...'
                                                     : rapport.contenu,
                                               ),
                                               onTap: () {
@@ -253,16 +275,34 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                                   context: context,
                                                   isScrollControlled: true,
                                                   builder: (ctx) => Padding(
-                                                    padding: const EdgeInsets.all(24),
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                            24),
                                                     child: Column(
-                                                      mainAxisSize: MainAxisSize.min,
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
                                                       children: [
                                                         Text(
                                                           rapport.titre,
                                                           style: TextStyle(
                                                               fontSize: 20,
-                                                              fontWeight: FontWeight.bold),
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold),
+                                                        ),
+                                                        SizedBox(height: 8),
+                                                        Text(
+                                                          rapport.dateCreation !=
+                                                                  null
+                                                              ? 'Généré le :  0{rapport.dateCreation}'
+                                                              : '',
+                                                          style: TextStyle(
+                                                              fontSize: 13,
+                                                              color: Colors
+                                                                  .grey[700]),
                                                         ),
                                                         SizedBox(height: 12),
                                                         Text(rapport.contenu),
@@ -271,17 +311,55 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                                           mainAxisAlignment: MainAxisAlignment.center,
                                                           children: [
                                                             ElevatedButton.icon(
-                                                              icon: Icon(Icons.send),
-                                                              label: Text('Partager au ministère'),
-                                                              onPressed: () {
+                                                              icon: Icon(Icons.save),
+                                                              label: Text('Enregistrer'),
+                                                              onPressed: () async {
+                                                                final success = await RapportService().creer(rapport);
                                                                 Navigator.pop(ctx);
-                                                                _showCommentDialog(context, rapport.id);
+                                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                                  SnackBar(content: Text(success ? 'Rapport enregistré avec succès.' : 'Erreur lors de l\'enregistrement.')),
+                                                                );
                                                               },
                                                             ),
-                                                            SizedBox(width: 24),
-                                                            OutlinedButton(
-                                                              child: Text('Ne pas partager'),
-                                                              onPressed: () => Navigator.pop(ctx),
+                                                            SizedBox(width: 16),
+                                                            ElevatedButton.icon(
+                                                              icon: Icon(Icons.send),
+                                                              label: Text('Partager'),
+                                                              onPressed: () async {
+                                                                Navigator.pop(ctx);
+                                                                final TextEditingController avisController = TextEditingController();
+                                                                final avis = await showDialog<String>(
+                                                                  context: context,
+                                                                  builder: (dialogCtx) => AlertDialog(
+                                                                    title: Text('Ajouter un avis (optionnel)'),
+                                                                    content: TextField(
+                                                                      controller: avisController,
+                                                                      decoration: InputDecoration(hintText: 'Votre avis (facultatif)'),
+                                                                      maxLines: 4,
+                                                                    ),
+                                                                    actions: [
+                                                                      TextButton(
+                                                                        onPressed: () => Navigator.pop(dialogCtx, null),
+                                                                        child: Text('Annuler'),
+                                                                      ),
+                                                                      TextButton(
+                                                                        onPressed: () => Navigator.pop(dialogCtx, avisController.text),
+                                                                        child: Text('Partager'),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                );
+                                                                // Enregistre l'avis (même vide) lié à ce rapport
+                                                                await RapportService().ajouterAvis(
+                                                                  rapportId: rapport.id,
+                                                                  contenu: avis?.trim() ?? '',
+                                                                  auteurNom: nomComplet,
+                                                                  type: 'INSPECTION_TO_MINISTERE',
+                                                                );
+                                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                                  SnackBar(content: Text('Rapport partagé avec succès.')),
+                                                                );
+                                                              },
                                                             ),
                                                           ],
                                                         ),
@@ -289,8 +367,6 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                                     ),
                                                   ),
                                                 );
-                                                // Charger les commentaires pour ce rapport
-                                                _chargerCommentaires(rapport.id);
                                               },
                                             ),
                                           );
@@ -396,7 +472,7 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                     const SizedBox(height: 24),
                     // Section des avis reçus des établissements
                     const Text(
-                      'Avis reçus des établissements',
+                      'Tous les avis envoyés par les établissements',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -404,29 +480,36 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                     ),
                     const SizedBox(height: 8),
                     FutureBuilder<List<Map<String, dynamic>>>(
-                      future: _commentairesFuture,
+                      future: _tousAvisFuture,
                       builder: (context, snap) {
                         if (snap.connectionState != ConnectionState.done) {
                           return const Center(
                               child: CircularProgressIndicator());
                         }
-                        final commentaires = snap.data ?? [];
-                        if (commentaires.isEmpty) {
-                          return const Text('Aucun avis reçu pour ce rapport.');
+                        final avis = snap.data ?? [];
+                        if (avis.isEmpty) {
+                          return const Text('Aucun avis trouvé.');
                         }
-                        return Column(
-                          children: commentaires
-                              .map((c) => Card(
-                                    child: ListTile(
-                                      title: Text(c['commentaire'] ?? ''),
-                                      subtitle: Text(
-                                          'Établissement: ${c['etablissementNom'] ?? ''}'),
-                                    ),
-                                  ))
-                              .toList(),
+                        return ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: avis.length,
+                          itemBuilder: (context, idx) {
+                            final a = avis[idx];
+                            return Card(
+                              child: ListTile(
+                                title: Text(a['contenu'] ?? ''),
+                                subtitle: Text('Établissement: ' +
+                                    (a['etablissementNom'] ?? '') +
+                                    '\nDate: ' +
+                                    (a['date'] ?? '')),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),
+
+                    const SizedBox(height: 24),
                   ],
                 ),
               );

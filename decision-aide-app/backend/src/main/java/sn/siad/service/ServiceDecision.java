@@ -16,6 +16,8 @@ public class ServiceDecision {
 
     public Decision creer(Decision d) { return depot.save(d); }
     public List<Decision> lister() { return depot.findAll(); }
+
+    public List<Decision> listerPubliees() { return depot.findByPublieTrue(); }
 }
 
 

@@ -4,10 +4,8 @@ import 'api_service.dart';
 import '../modeles/rapport.dart';
 
 class RapportService {
-  Future<List<Map<String, dynamic>>> listerAvis(
-      int rapportId, String type) async {
-    final http.Response res =
-        await _api.get('/api/avis/rapport/$rapportId/type/$type');
+  Future<List<Map<String, dynamic>>> listerAvisParType(String type) async {
+    final http.Response res = await _api.get('/api/avis/type/$type');
     if (res.statusCode == 200) {
       final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
       return data.cast<Map<String, dynamic>>();
@@ -16,7 +14,7 @@ class RapportService {
   }
 
   Future<bool> ajouterAvis({
-    required int rapportId,
+    int? rapportId,
     required String contenu,
     required String auteurNom,
     required String type,
@@ -49,9 +47,9 @@ class RapportService {
   Future<bool> creer(RapportAnalyseModele rapport) async {
     final http.Response res = await _api.post('/api/rapports', {
       'titre': rapport.titre,
-      'contenu': rapport.contenu,
+      'resume': rapport.contenu,
     });
-    return res.statusCode == 200;
+    return res.statusCode == 200 || res.statusCode == 201;
   }
 
   Future<List<Map<String, dynamic>>> listerCommentairesEtablissements(

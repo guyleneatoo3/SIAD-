@@ -1,9 +1,10 @@
-package com.siad.education.model;
+package sn.siad.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "avis")
 public class Avis {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -18,7 +19,7 @@ public class Avis {
     @Column(nullable = false)
     private String type; // ETAB_TO_INSPECTION ou INSPECTION_TO_MINISTERE
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Long rapportId;
 
     private LocalDateTime date = LocalDateTime.now();

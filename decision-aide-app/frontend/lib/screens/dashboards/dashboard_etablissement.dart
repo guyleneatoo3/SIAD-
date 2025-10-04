@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:decision_aide_frontend/modeles/decision.dart';
 import 'package:flutter/material.dart';
 import '../../routes.dart';
 import '../../services/api_service.dart';
@@ -14,6 +17,20 @@ class DashboardEtablissement extends StatefulWidget {
 }
 
 class _DashboardEtablissementState extends State<DashboardEtablissement> {
+  Future<List<DecisionModele>> _chargerDecisionsPubliees() async {
+    try {
+      final res = await ApiService().get('/api/public/decisions');
+      if (res.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
+        return data
+            .map((e) => DecisionModele.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (e) {
+      print('Erreur lors du chargement des décisions: $e');
+    }
+    return [];
+  }
   // ... existing methods ...
 
   Widget _buildActionCard(
@@ -127,7 +144,7 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
           // Charger les avis envoyés si pas déjà fait
           if (_avisEnvoyesFuture == null && etabId != null) {
             _avisEnvoyesFuture =
-                RapportService().listerAvis(etabId, "ETAB_TO_INSPECTION");
+                RapportService().listerAvisParType("ETAB_TO_INSPECTION");
           }
 
           return SingleChildScrollView(
@@ -187,164 +204,140 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
                 ),
                 const SizedBox(height: 16),
 
-                // Grille des actions
-                GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 1.2,
-                  children: [
-                    _buildActionCard(
-                      'Gérer les élèves',
-                      Icons.school,
-                      Colors.green,
-                      () => _showCrudDialog(context, 'eleve', etabId),
-                    ),
-                    _buildActionCard(
-                      'Gérer les enseignants',
-                      Icons.person,
-                      Colors.indigo,
-                      () => _showCrudDialog(context, 'enseignant', etabId),
-                    ),
-                    _buildActionCard(
-                      'Questionnaires',
-                      Icons.assignment,
-                      Colors.blue,
-                      () => Navigator.pushNamed(
-                          context, RoutesApp.questionnaires),
-                    ),
-                    _buildActionCard(
-                      'Décisions publiées',
-                      Icons.campaign,
-                      Colors.orange,
-                      () => Navigator.pushNamed(context, RoutesApp.decisions),
-                    ),
-                    _buildActionCard(
-                      'Envoyer un commentaire à l\'inspection',
-                      Icons.send,
-                      Colors.red,
-                      () => _showCommentDialog(context, etabId),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 24),
-                Text(
-                  'Avis envoyés à l\'inspection',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 8),
-                FutureBuilder<List<Map<String, dynamic>>>(
-                  future: _avisEnvoyesFuture,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator());
+                // Grille des actions responsive
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    int crossAxisCount = 2;
+                    if (constraints.maxWidth > 900) {
+                      crossAxisCount = 4;
+                    } else if (constraints.maxWidth > 600) {
+                      crossAxisCount = 3;
                     }
-                    final avis = snap.data ?? [];
-                    if (avis.isEmpty) {
-                      return Text('Aucun avis envoyé pour ce rapport.');
-                    }
-                    return Column(
+                    return GridView.count(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 1.2,
                       children: [
-                        for (final a in avis)
-                          Card(
-                            child: ListTile(
-                              title: Text(a['contenu'] ?? ''),
-                              subtitle: Text('Auteur: ${a['auteurNom'] ?? ''}'),
+                        _buildActionCard(
+                          'Gérer les élèves',
+                          Icons.school,
+                          Colors.green,
+                          () => _showCrudDialog(context, 'eleve', etabId),
+                        ),
+                        _buildActionCard(
+                          'Gérer les enseignants',
+                          Icons.person,
+                          Colors.indigo,
+                          () => _showCrudDialog(context, 'enseignant', etabId),
+                        ),
+                        // Bloc des avis envoyés à l'inspection
+                        Card(
+                          elevation: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Avis envoyés',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                FutureBuilder<List<Map<String, dynamic>>>(
+                                  future: _avisEnvoyesFuture,
+                                  builder: (context, snap) {
+                                    if (snap.connectionState !=
+                                        ConnectionState.done) {
+                                      return const Center(
+                                          child: CircularProgressIndicator());
+                                    }
+                                    final avis = snap.data ?? [];
+                                    if (avis.isEmpty) {
+                                      return const Text('Aucun avis envoyé.');
+                                    }
+                                    return ListView.builder(
+                                      shrinkWrap: true,
+                                      itemCount: avis.length,
+                                      itemBuilder: (context, idx) {
+                                        final a = avis[idx];
+                                        return Card(
+                                          child: ListTile(
+                                            title: Text(a['contenu'] ?? ''),
+                                            subtitle:
+                                                Text('Date: ' + (a['date'] ?? '')),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ],
                             ),
                           ),
+                        ),
+                        _buildActionCard(
+                          'Décisions publiées',
+                          Icons.campaign,
+                          Colors.orange,
+                          () => Navigator.pushNamed(context, RoutesApp.decisions),
+                        ),
+                        _buildActionCard(
+                          'Décisions publiées',
+                          Icons.campaign,
+                          Colors.orange,
+                          () async {
+                            final decisions = await _chargerDecisionsPubliees();
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('Décisions publiées'),
+                                content: SizedBox(
+                                  width: 350,
+                                  child: decisions.isEmpty
+                                      ? const Text('Aucune décision publiée.')
+                                      : ListView.separated(
+                                          shrinkWrap: true,
+                                          itemCount: decisions.length,
+                                          separatorBuilder: (c, i) =>
+                                              const Divider(),
+                                          itemBuilder: (c, i) {
+                                            final d = decisions[i];
+                                            return ListTile(
+                                              leading: const Icon(Icons.campaign,
+                                                  color: Colors.orange),
+                                              title: Text(d.titre),
+                                              subtitle: Text(d.contenu),
+                                            );
+                                          },
+                                        ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).pop(),
+                                    child: const Text('Fermer'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        _buildActionCard(
+                          'Envoyer un commentaire à l\'inspection',
+                          Icons.send,
+                          Colors.red,
+                          () => _showCommentDialog(context, etabId),
+                        ),
                       ],
                     );
                   },
                 ),
                 // ...existing code for rest of dashboard...
-                SizedBox(height: 24),
-                Text(
-                  'Rapports d\'analyse',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 8),
-                FutureBuilder<List<RapportAnalyseModele>>(
-                  future: RapportService().lister(),
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator());
-                    }
-                    final rapports = snap.data ?? [];
-                    if (rapports.isEmpty) {
-                      return Text('Aucun rapport d\'analyse disponible.');
-                    }
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemCount: rapports.length,
-                      itemBuilder: (context, idx) {
-                        final rapport = rapports[idx];
-                        return Card(
-                          child: ListTile(
-                            title: Text(rapport.titre),
-                            subtitle: Text(rapport.contenu.length > 60
-                                ? rapport.contenu.substring(0, 60) + '...'
-                                : rapport.contenu),
-                            onTap: () {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                builder: (ctx) => Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        rapport.titre,
-                                        style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                      SizedBox(height: 12),
-                                      Text(rapport.contenu),
-                                      SizedBox(height: 24),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          ElevatedButton.icon(
-                                            icon: Icon(Icons.send),
-                                            label: Text(
-                                                'Partager à l\'inspection'),
-                                            onPressed: () {
-                                              Navigator.pop(ctx);
-                                              _showCommentDialog(
-                                                  context, rapport.id);
-                                            },
-                                          ),
-                                          SizedBox(width: 24),
-                                          OutlinedButton(
-                                            child: Text('Ne pas partager'),
-                                            onPressed: () => Navigator.pop(ctx),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
               ],
             ),
           );
@@ -409,10 +402,29 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
         ],
       ),
     );
-    if (result != null && result.trim().isNotEmpty) {
-      // TODO: Appeler le service pour envoyer le commentaire à l'inspection
+    if (result != null && result.trim().isNotEmpty && etabId != null) {
+      // Récupérer le nom de l'établissement pour l'auteur
+      final profil = await _profilFuture;
+      final auteurNom = profil?['nomComplet'] ?? 'Établissement';
+      // Appeler le service pour envoyer l'avis à l'inspection
+      print("auteur : " + auteurNom);
+      final success = await RapportService().ajouterAvis(
+        rapportId: etabId!,
+        contenu: result.trim(),
+        auteurNom: auteurNom,
+        type: 'ETAB_TO_INSPECTION',
+      );
+      if (success) {
+        setState(() {
+          _avisEnvoyesFuture =
+              RapportService().listerAvisParType('ETAB_TO_INSPECTION');
+        });
+      }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Commentaire envoyé à l\'inspection')),
+        SnackBar(
+            content: Text(success
+                ? 'Commentaire envoyé à l\'inspection'
+                : 'Échec de l\'envoi du commentaire')),
       );
     }
   }

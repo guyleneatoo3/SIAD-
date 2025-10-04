@@ -82,83 +82,173 @@ class _InscriptionEtablissementPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Inscription Établissement")),
+      backgroundColor: const Color(0xFFF6FAFB),
+      appBar: AppBar(
+        title: const Text("Inscription Établissement"),
+        backgroundColor: Colors.teal[700],
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: _nomController,
-                  decoration: const InputDecoration(
-                      labelText: 'Nom de l\'établissement'),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Champ requis' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(labelText: 'Email'),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Champ requis' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _villeController,
-                  decoration: const InputDecoration(labelText: 'Ville'),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Champ requis' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _regionController,
-                  decoration: const InputDecoration(labelText: 'Région'),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Champ requis' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _arrondissementController,
-                  decoration:
-                      const InputDecoration(labelText: 'Arrondissement'),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Champ requis' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _departementController,
-                  decoration: const InputDecoration(labelText: 'Département'),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Champ requis' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _motDePasseController,
-                  decoration: const InputDecoration(labelText: 'Mot de passe'),
-                  obscureText: true,
-                  validator: (v) =>
-                      v == null || v.length < 6 ? '6 caractères minimum' : null,
-                ),
-                const SizedBox(height: 24),
-                if (_message != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(_message!,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Card(
+              elevation: 10,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(32),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.app_registration,
+                          size: 60, color: Colors.teal),
+                      const SizedBox(height: 12),
+                      Text(
+                        "Créer un compte établissement",
                         style: TextStyle(
-                            color: _message!.contains('réussie')
-                                ? Colors.green
-                                : Colors.red)),
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.teal[700],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      TextFormField(
+                        controller: _nomController,
+                        decoration: InputDecoration(
+                          labelText: 'Nom de l\'établissement',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(Icons.school),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        validator: (v) =>
+                            v == null || v.isEmpty ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _emailController,
+                        decoration: InputDecoration(
+                          labelText: 'Email',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(Icons.email_outlined),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        validator: (v) =>
+                            v == null || v.isEmpty ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _villeController,
+                        decoration: InputDecoration(
+                          labelText: 'Ville',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(Icons.location_city),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        validator: (v) =>
+                            v == null || v.isEmpty ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _regionController,
+                        decoration: InputDecoration(
+                          labelText: 'Région',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(Icons.map_outlined),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        validator: (v) =>
+                            v == null || v.isEmpty ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _arrondissementController,
+                        decoration: InputDecoration(
+                          labelText: 'Arrondissement',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(Icons.location_on_outlined),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        validator: (v) =>
+                            v == null || v.isEmpty ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _departementController,
+                        decoration: InputDecoration(
+                          labelText: 'Département',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon:
+                              const Icon(Icons.account_balance_outlined),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        validator: (v) =>
+                            v == null || v.isEmpty ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _motDePasseController,
+                        decoration: InputDecoration(
+                          labelText: 'Mot de passe',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        obscureText: true,
+                        validator: (v) => v == null || v.length < 6
+                            ? '6 caractères minimum'
+                            : null,
+                      ),
+                      const SizedBox(height: 24),
+                      if (_message != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(_message!,
+                              style: TextStyle(
+                                  color: _message!.contains('réussie')
+                                      ? Colors.green
+                                      : Colors.red)),
+                        ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.teal[700],
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: _enCours ? null : _inscrire,
+                          child: _enCours
+                              ? const CircularProgressIndicator()
+                              : const Text('S\'inscrire',
+                                  style: TextStyle(fontSize: 16)),
+                        ),
+                      ),
+                    ],
                   ),
-                ElevatedButton(
-                  onPressed: _enCours ? null : _inscrire,
-                  child: _enCours
-                      ? const CircularProgressIndicator()
-                      : const Text('S\'inscrire'),
                 ),
-              ],
+              ),
             ),
           ),
         ),

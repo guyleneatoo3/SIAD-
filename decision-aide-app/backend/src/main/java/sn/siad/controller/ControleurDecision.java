@@ -9,6 +9,17 @@ import sn.siad.service.ServiceDecision;
 import java.util.List;
 
 @RestController
+@RequestMapping("/api/public/decisions-publiees")
+class ControleurDecisionPubliee {
+    private final ServiceDecision service;
+
+    public ControleurDecisionPubliee(ServiceDecision service) { this.service = service; }
+
+    @GetMapping
+    public List<Decision> listerPubliees() { return service.listerPubliees(); }
+}
+
+@RestController
 @RequestMapping("/api/decisions")
 public class ControleurDecision {
     private final ServiceDecision service;

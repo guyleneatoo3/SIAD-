@@ -53,49 +53,88 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Connexion')),
+      backgroundColor: const Color(0xFFF6FAFB),
       body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: _identifiantCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Email ou Matricule',
-                    ),
-                    validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Champ requis' : null,
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Card(
+              elevation: 8,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24)),
+              child: Padding(
+                padding: const EdgeInsets.all(32.0),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.lock_outline,
+                          size: 64, color: Colors.teal),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Connexion',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.teal[700],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      TextFormField(
+                        controller: _identifiantCtrl,
+                        decoration: InputDecoration(
+                          labelText: 'Email ou Matricule',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: Icon(Icons.person_outline),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        validator: (v) =>
+                            (v == null || v.isEmpty) ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _motDePasseCtrl,
+                        decoration: InputDecoration(
+                          labelText: 'Mot de passe',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: Icon(Icons.lock_outline),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                        obscureText: true,
+                        validator: (v) =>
+                            (v == null || v.isEmpty) ? 'Champ requis' : null,
+                      ),
+                      const SizedBox(height: 20),
+                      if (_erreur != null)
+                        Text(_erreur!,
+                            style: const TextStyle(color: Colors.red)),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.teal[700],
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: _chargement ? null : _seConnecter,
+                          child: _chargement
+                              ? const CircularProgressIndicator()
+                              : const Text('Se connecter',
+                                  style: TextStyle(fontSize: 16)),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _motDePasseCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Mot de passe',
-                    ),
-                    obscureText: true,
-                    validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Champ requis' : null,
-                  ),
-                  const SizedBox(height: 16),
-                  if (_erreur != null)
-                    Text(_erreur!, style: const TextStyle(color: Colors.red)),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _chargement ? null : _seConnecter,
-                      child: _chargement
-                          ? const CircularProgressIndicator()
-                          : const Text('Se connecter'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

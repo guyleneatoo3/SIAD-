@@ -152,10 +152,47 @@ class _AccueilPublicScreenState extends State<AccueilPublicScreen> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: _buildFeatureCard(
-                          'Décisions Pédagogiques',
-                          Icons.analytics,
+                          'Décisions publiées',
+                          Icons.campaign,
                           Colors.orange,
-                          'Consultez les décisions prises suite aux retours pédagogiques.',
+                          'Consultez les décisions officielles publiées par le Ministère.',
+                          onTap: () async {
+                            final decisions = await _decisionsFuture;
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('Décisions publiées'),
+                                content: SizedBox(
+                                  width: 350,
+                                  child: decisions.isEmpty
+                                      ? const Text('Aucune décision publiée.')
+                                      : ListView.separated(
+                                          shrinkWrap: true,
+                                          itemCount: decisions.length,
+                                          separatorBuilder: (c, i) =>
+                                              const Divider(),
+                                          itemBuilder: (c, i) {
+                                            final d = decisions[i];
+                                            return ListTile(
+                                              leading: const Icon(
+                                                  Icons.campaign,
+                                                  color: Colors.orange),
+                                              title: Text(d.titre),
+                                              subtitle: Text(d.contenu),
+                                            );
+                                          },
+                                        ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: const Text('Fermer'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -290,88 +327,52 @@ class _AccueilPublicScreenState extends State<AccueilPublicScreen> {
               },
             ),
           ),
-
-          // Footer
-          SliverToBoxAdapter(
-            child: Container(
-              margin: const EdgeInsets.all(24),
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  const Text(
-                    'Accédez à votre espace',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Connectez-vous pour accéder à votre tableau de bord '
-                    'et participer aux questionnaires pédagogiques.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () =>
-                        Navigator.pushNamed(context, RoutesApp.connexion),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue[700],
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 32, vertical: 16),
-                    ),
-                    child: const Text(
-                      'Se connecter',
-                      style: TextStyle(fontSize: 16),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );
   }
 
   Widget _buildFeatureCard(
-      String title, IconData icon, Color color, String description) {
-    return Card(
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: color,
-              child: Icon(icon, size: 30, color: Colors.white),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+    String title,
+    IconData icon,
+    Color color,
+    String description, {
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Card(
+        elevation: 4,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 30,
+                backgroundColor: color,
+                child: Icon(icon, size: 30, color: Colors.white),
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              description,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              const SizedBox(height: 8),
+              Text(
+                description,
+                style: const TextStyle(
+                  color: Colors.grey,
+                  fontSize: 14,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

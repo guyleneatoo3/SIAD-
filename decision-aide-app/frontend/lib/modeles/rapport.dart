@@ -13,12 +13,13 @@ class RapportAnalyseModele {
     this.dateCreation,
   });
 
-  factory RapportAnalyseModele.fromJson(Map<String, dynamic> json) => RapportAnalyseModele(
+  factory RapportAnalyseModele.fromJson(Map<String, dynamic> json) =>
+      RapportAnalyseModele(
         id: json['id'] as int,
         titre: json['titre'] as String? ?? '',
-        contenu: json['contenu'] as String? ?? '',
+        contenu: json['resume'] as String? ?? '',
         auteurNom: json['auteur']?['nomComplet'] as String?,
-        dateCreation: json['dateCreation'] != null 
+        dateCreation: json['dateCreation'] != null
             ? DateTime.parse(json['dateCreation'] as String)
             : null,
       );

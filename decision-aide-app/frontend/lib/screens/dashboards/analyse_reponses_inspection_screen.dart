@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../services/api_service.dart';
+import '../../services/rapport_service.dart';
+import '../../modeles/rapport.dart';
 import 'dart:convert';
 
 class AnalyseReponsesInspectionScreen extends StatefulWidget {
@@ -400,6 +402,36 @@ class _AnalyseReponsesInspectionScreenState
           ),
           const SizedBox(height: 12),
           Text(rapport ?? '', style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 24),
+          Center(
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.save),
+              label: const Text('Enregistrer comme rapport'),
+              onPressed: () async {
+                if (rapport != null && rapport.toString().trim().isNotEmpty) {
+                  final titre =
+                      'Rapport questionnaire # 0{_questionnaireIdSelectionne ?? '
+                      '} ($_typeUtilisateur)';
+                  final success = await RapportService().creer(
+                    RapportAnalyseModele(
+                      id: 0,
+                      titre: titre,
+                      contenu: rapport.toString(),
+                      auteurNom: null,
+                      dateCreation: DateTime.now(),
+                    ),
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(success
+                          ? 'Rapport enregistré avec succès !'
+                          : 'Erreur lors de l\'enregistrement du rapport'),
+                    ),
+                  );
+                }
+              },
+            ),
+          ),
         ],
       ),
     );

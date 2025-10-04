@@ -1,4 +1,4 @@
-2025/09/24-19:31:12.671 8d8 Reusing MANIFEST C:\Users\ngago\AppData\Local\Temp\flutter_tools.6d4f8f3c\flutter_tools_chrome_device.3db8ea74\Default\Site Characteristics Database/MANIFEST-000001
-2025/09/24-19:31:12.672 8d8 Recovering log #3
-2025/09/24-19:31:12.672 8d8 (ignoring error) C:\Users\ngago\AppData\Local\Temp\flutter_tools.6d4f8f3c\flutter_tools_chrome_device.3db8ea74\Default\Site Characteristics Database/000003.log: dropping 385 bytes; Corruption: checksum mismatch
-2025/09/24-19:31:12.672 8d8 Reusing old log C:\Users\ngago\AppData\Local\Temp\flutter_tools.6d4f8f3c\flutter_tools_chrome_device.3db8ea74\Default\Site Characteristics Database/000003.log 
+2025/10/02-15:17:28.875 295c Reusing MANIFEST C:\Users\ngago\AppData\Local\Temp\flutter_tools.e6aa8897\flutter_tools_chrome_device.63144063\Default\Site Characteristics Database/MANIFEST-000001
+2025/10/02-15:17:28.876 295c Recovering log #3
+2025/10/02-15:17:28.876 295c (ignoring error) C:\Users\ngago\AppData\Local\Temp\flutter_tools.e6aa8897\flutter_tools_chrome_device.63144063\Default\Site Characteristics Database/000003.log: dropping 760 bytes; Corruption: checksum mismatch
+2025/10/02-15:17:28.877 295c Reusing old log C:\Users\ngago\AppData\Local\Temp\flutter_tools.e6aa8897\flutter_tools_chrome_device.63144063\Default\Site Characteristics Database/000003.log 

@@ -1,25 +1,33 @@
-2025/09/28-00:53:28.713 35d8 Reusing MANIFEST C:\Users\ngago\AppData\Local\Temp\flutter_tools.dcdb10a8\flutter_tools_chrome_device.e1e67c84\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
-2025/09/28-00:53:28.719 35d8 Recovering log #39
-2025/09/28-00:53:28.720 35d8 Reusing old log C:\Users\ngago\AppData\Local\Temp\flutter_tools.dcdb10a8\flutter_tools_chrome_device.e1e67c84\Default\EdgeCoupons/coupons_data.db/000039.log 
-2025/09/28-00:53:28.721 35d8 Delete type=0 #4
-2025/09/28-00:53:28.721 35d8 Delete type=0 #7
-2025/09/28-00:53:28.721 35d8 Delete type=2 #8
-2025/09/28-00:53:28.722 35d8 Delete type=0 #10
-2025/09/28-00:53:28.722 35d8 Delete type=2 #11
-2025/09/28-00:53:28.722 35d8 Delete type=0 #13
-2025/09/28-00:53:28.722 35d8 Delete type=2 #14
-2025/09/28-00:53:28.772 35d8 Delete type=0 #16
-2025/09/28-00:53:28.773 35d8 Delete type=2 #17
-2025/09/28-00:53:28.773 35d8 Delete type=0 #19
-2025/09/28-00:53:28.781 35d8 Delete type=2 #21
-2025/09/28-00:53:28.787 35d8 Delete type=0 #23
-2025/09/28-00:53:28.829 35d8 Delete type=2 #24
-2025/09/28-00:53:28.831 35d8 Delete type=0 #26
-2025/09/28-00:53:28.866 35d8 Delete type=2 #27
-2025/09/28-00:53:28.869 35d8 Delete type=0 #29
-2025/09/28-00:53:29.216 35d8 Delete type=2 #30
-2025/09/28-00:53:29.235 35d8 Delete type=0 #32
-2025/09/28-00:53:29.299 35d8 Delete type=0 #36
-2025/09/28-00:53:35.896 2134 Level-0 table #43: started
-2025/09/28-00:53:35.982 2134 Level-0 table #43: 672368 bytes OK
-2025/09/28-00:53:36.032 2134 Delete type=0 #39
+2025/10/03-13:03:19.809 d94 Reusing MANIFEST C:\Users\ngago\AppData\Local\Temp\flutter_tools.ac472de9\flutter_tools_chrome_device.a0013d81\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2025/10/03-13:03:19.858 d94 Recovering log #52
+2025/10/03-13:03:19.859 d94 Reusing old log C:\Users\ngago\AppData\Local\Temp\flutter_tools.ac472de9\flutter_tools_chrome_device.a0013d81\Default\EdgeCoupons/coupons_data.db/000052.log 
+2025/10/03-13:03:19.860 d94 Delete type=0 #4
+2025/10/03-13:03:19.861 d94 Delete type=0 #7
+2025/10/03-13:03:19.861 d94 Delete type=2 #8
+2025/10/03-13:03:19.861 d94 Delete type=0 #10
+2025/10/03-13:03:19.861 d94 Delete type=2 #11
+2025/10/03-13:03:19.861 d94 Delete type=0 #13
+2025/10/03-13:03:19.861 d94 Delete type=2 #14
+2025/10/03-13:03:19.861 d94 Delete type=0 #16
+2025/10/03-13:03:24.030 d94 Delete type=2 #17
+2025/10/03-13:03:24.650 d94 Delete type=0 #19
+2025/10/03-13:03:24.868 d94 Delete type=2 #21
+2025/10/03-13:03:25.109 d94 Delete type=0 #23
+2025/10/03-13:03:25.153 d94 Delete type=2 #24
+2025/10/03-13:03:25.278 d94 Delete type=0 #26
+2025/10/03-13:03:25.440 d94 Delete type=2 #27
+2025/10/03-13:03:25.940 d94 Delete type=0 #29
+2025/10/03-13:03:26.000 d94 Delete type=2 #30
+2025/10/03-13:03:26.012 d94 Delete type=0 #32
+2025/10/03-13:03:26.089 d94 Delete type=2 #34
+2025/10/03-13:03:26.277 d94 Delete type=0 #36
+2025/10/03-13:03:26.419 d94 Delete type=2 #37
+2025/10/03-13:03:26.501 d94 Delete type=0 #39
+2025/10/03-13:03:26.570 d94 Delete type=2 #40
+2025/10/03-13:03:26.609 d94 Delete type=0 #42
+2025/10/03-13:03:26.963 d94 Delete type=2 #43
+2025/10/03-13:03:26.974 d94 Delete type=0 #45
+2025/10/03-13:03:26.975 d94 Delete type=0 #49
+2025/10/03-13:04:02.017 2fe8 Level-0 table #56: started
+2025/10/03-13:04:02.122 2fe8 Level-0 table #56: 672415 bytes OK
+2025/10/03-13:04:02.178 2fe8 Delete type=0 #52

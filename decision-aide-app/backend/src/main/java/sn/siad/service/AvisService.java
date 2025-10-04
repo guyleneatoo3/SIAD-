@@ -1,7 +1,7 @@
-package com.siad.education.service;
+package sn.siad.service;
 
-import com.siad.education.model.Avis;
-import com.siad.education.repository.AvisRepository;
+import sn.siad.model.Avis;
+import sn.siad.repository.AvisRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,5 +18,9 @@ public class AvisService {
 
     public List<Avis> getAvisByRapportAndType(Long rapportId, String type) {
         return avisRepository.findByRapportIdAndType(rapportId, type);
+    }
+
+    public List<Avis> getAvisByType(String type) {
+        return avisRepository.findByType(type);
     }
 }

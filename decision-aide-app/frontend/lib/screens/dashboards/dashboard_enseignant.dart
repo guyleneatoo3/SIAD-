@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import '../../modeles/decision.dart';
 import '../../routes.dart';
 import '../../services/api_service.dart';
 import '../../services/questionnaire_service.dart';
@@ -12,8 +14,36 @@ class DashboardEnseignant extends StatefulWidget {
 }
 
 class _DashboardEnseignantState extends State<DashboardEnseignant> {
-  // ...existing code...
-  // Vérifie s'il y a un questionnaire à remplir pour l'enseignant
+  final ApiService _api = ApiService();
+  late Future<Map<String, dynamic>?> _profilFuture;
+  Future<QuestionnaireModele?> _notifQuestionnaireFuture = Future.value(null);
+  Future<int> _nbQuestionnaires = Future.value(0);
+  Future<int> _nbReponses = Future.value(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _profilFuture = _api.profilActuel();
+    _notifQuestionnaireFuture = _checkNotification();
+    _nbQuestionnaires = _chargerNbQuestionnaires();
+    _nbReponses = _chargerNbReponses();
+  }
+
+  Future<List<DecisionModele>> _chargerDecisionsPubliees() async {
+    try {
+      final res = await ApiService().get('/api/public/decisions');
+      if (res.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
+        return data
+            .map((e) => DecisionModele.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (e) {
+      print('Erreur lors du chargement des décisions: $e');
+    }
+    return [];
+  }
+
   Future<QuestionnaireModele?> _checkNotification() async {
     final list = await QuestionnaireService().listerFiltresParRole();
     if (list.isNotEmpty) {
@@ -23,15 +53,21 @@ class _DashboardEnseignantState extends State<DashboardEnseignant> {
     return null;
   }
 
-  final ApiService _api = ApiService();
-  late Future<Map<String, dynamic>?> _profilFuture;
-  Future<QuestionnaireModele?> _notifQuestionnaireFuture = Future.value(null);
+  Future<int> _chargerNbQuestionnaires() async {
+    final list = await QuestionnaireService().listerFiltresParRole();
+    return list.length;
+  }
 
-  @override
-  void initState() {
-    super.initState();
-    _profilFuture = _api.profilActuel();
-    _notifQuestionnaireFuture = _checkNotification();
+  Future<int> _chargerNbReponses() async {
+    final profil = await _api.profilActuel();
+    if (profil == null) return 0;
+    final nom = profil['nomComplet'] ?? '';
+    final res = await ApiService().get('/api/reponses');
+    if (res.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
+      return data.where((e) => e['auteur']?['nomComplet'] == nom).length;
+    }
+    return 0;
   }
 
   @override
@@ -172,7 +208,41 @@ class _DashboardEnseignantState extends State<DashboardEnseignant> {
                       'Décisions publiées',
                       Icons.campaign,
                       Colors.orange,
-                      () => Navigator.pushNamed(context, RoutesApp.decisions),
+                      () async {
+                        final decisions = await _chargerDecisionsPubliees();
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Décisions publiées'),
+                            content: SizedBox(
+                              width: 350,
+                              child: decisions.isEmpty
+                                  ? const Text('Aucune décision publiée.')
+                                  : ListView.separated(
+                                      shrinkWrap: true,
+                                      itemCount: decisions.length,
+                                      separatorBuilder: (c, i) =>
+                                          const Divider(),
+                                      itemBuilder: (c, i) {
+                                        final d = decisions[i];
+                                        return ListTile(
+                                          leading: const Icon(Icons.campaign,
+                                              color: Colors.orange),
+                                          title: Text(d.titre),
+                                          subtitle: Text(d.contenu),
+                                        );
+                                      },
+                                    ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Fermer'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     // Affiche les réponses soumises par l'enseignant connecté
                     _buildActionCard(
@@ -206,20 +276,32 @@ class _DashboardEnseignantState extends State<DashboardEnseignant> {
                 Row(
                   children: [
                     Expanded(
-                      child: _buildStatCard(
-                        'Questionnaires',
-                        '0',
-                        Icons.assignment,
-                        Colors.blue,
+                      child: FutureBuilder<int>(
+                        future: _nbQuestionnaires,
+                        builder: (context, snap) {
+                          final nb = snap.data ?? 0;
+                          return _buildStatCard(
+                            'Questionnaires',
+                            nb.toString(),
+                            Icons.assignment,
+                            Colors.blue,
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: _buildStatCard(
-                        'Réponses',
-                        '0',
-                        Icons.check_circle,
-                        Colors.green,
+                      child: FutureBuilder<int>(
+                        future: _nbReponses,
+                        builder: (context, snap) {
+                          final nb = snap.data ?? 0;
+                          return _buildStatCard(
+                            'Réponses',
+                            nb.toString(),
+                            Icons.check_circle,
+                            Colors.green,
+                          );
+                        },
                       ),
                     ),
                   ],

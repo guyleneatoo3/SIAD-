@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import '../../modeles/decision.dart';
 import '../../routes.dart';
 import '../../services/api_service.dart';
 
@@ -10,6 +12,21 @@ class DashboardVisiteur extends StatefulWidget {
 }
 
 class _DashboardVisiteurState extends State<DashboardVisiteur> {
+  Future<List<DecisionModele>> _chargerDecisionsPubliees() async {
+    try {
+      final res = await ApiService().get('/api/public/decisions');
+      if (res.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
+        return data
+            .map((e) => DecisionModele.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (e) {
+      print('Erreur lors du chargement des décisions: $e');
+    }
+    return [];
+  }
+
   final ApiService _api = ApiService();
   late Future<Map<String, dynamic>?> _profilFuture;
 
@@ -122,7 +139,41 @@ class _DashboardVisiteurState extends State<DashboardVisiteur> {
                       'Décisions publiées',
                       Icons.campaign,
                       Colors.blue,
-                      () => Navigator.pushNamed(context, RoutesApp.decisions),
+                      () async {
+                        final decisions = await _chargerDecisionsPubliees();
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Décisions publiées'),
+                            content: SizedBox(
+                              width: 350,
+                              child: decisions.isEmpty
+                                  ? const Text('Aucune décision publiée.')
+                                  : ListView.separated(
+                                      shrinkWrap: true,
+                                      itemCount: decisions.length,
+                                      separatorBuilder: (c, i) =>
+                                          const Divider(),
+                                      itemBuilder: (c, i) {
+                                        final d = decisions[i];
+                                        return ListTile(
+                                          leading: const Icon(Icons.campaign,
+                                              color: Colors.orange),
+                                          title: Text(d.titre),
+                                          subtitle: Text(d.contenu),
+                                        );
+                                      },
+                                    ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Fermer'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     _buildActionCard(
                       'Mon profil',

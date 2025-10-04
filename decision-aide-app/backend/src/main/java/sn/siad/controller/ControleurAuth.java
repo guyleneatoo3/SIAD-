@@ -23,7 +23,8 @@ public class ControleurAuth {
     private final JwtUtil jwtUtil;
     private final ServiceUtilisateur serviceUtilisateur;
 
-    public ControleurAuth(AuthenticationManager authenticationManager, JwtUtil jwtUtil, ServiceUtilisateur serviceUtilisateur) {
+    public ControleurAuth(AuthenticationManager authenticationManager, JwtUtil jwtUtil, 
+    ServiceUtilisateur serviceUtilisateur) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
         this.serviceUtilisateur = serviceUtilisateur;
