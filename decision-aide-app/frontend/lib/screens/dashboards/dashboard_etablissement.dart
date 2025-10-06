@@ -345,7 +345,6 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
       ),
     );
   }
-
   void _showCrudDialog(BuildContext context, String type, int? etabId) {
     if (etabId == null) {
       // Affiche une erreur si l'id établissement est absent
