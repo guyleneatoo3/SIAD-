@@ -7,7 +7,7 @@ import '../../services/api_service.dart';
 import '../../services/etablissement_service.dart';
 import '../../services/rapport_service.dart';
 import '../../modeles/utilisateur.dart';
-import '../../modeles/rapport.dart';
+// Removed unused import '../../modeles/rapport.dart';
 
 class DashboardEtablissement extends StatefulWidget {
   const DashboardEtablissement({super.key});
@@ -66,33 +66,7 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
     );
   }
 
-  Widget _buildStatCard(
-      String title, String value, IconData icon, Color color) {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Icon(icon, size: 32, color: color),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Removed unused _buildStatCard helper to satisfy analyzer.
 
   final ApiService _api = ApiService();
   late Future<Map<String, dynamic>?> _profilFuture;
@@ -119,13 +93,25 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
             onPressed: () =>
                 Navigator.pushNamed(context, RoutesApp.utilisateurs),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Déconnexion',
-            onPressed: () {
-              Navigator.pushNamedAndRemoveUntil(
-                  context, RoutesApp.connexion, (route) => false);
+          PopupMenuButton<String>(
+            onSelected: (value) async {
+              if (value == 'password') {
+                await _showChangePasswordDialog(context);
+              } else if (value == 'logout') {
+                Navigator.pushNamedAndRemoveUntil(
+                    context, RoutesApp.connexion, (route) => false);
+              }
             },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'password',
+                child: Text('Changer le mot de passe'),
+              ),
+              PopupMenuItem(
+                value: 'logout',
+                child: Text('Déconnexion'),
+              ),
+            ],
           ),
         ],
       ),
@@ -269,8 +255,8 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
                                         return Card(
                                           child: ListTile(
                                             title: Text(a['contenu'] ?? ''),
-                                            subtitle:
-                                                Text('Date: ' + (a['date'] ?? '')),
+                                            subtitle: Text(
+                                                'Date: ' + (a['date'] ?? '')),
                                           ),
                                         );
                                       },
@@ -285,7 +271,8 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
                           'Décisions publiées',
                           Icons.campaign,
                           Colors.orange,
-                          () => Navigator.pushNamed(context, RoutesApp.decisions),
+                          () =>
+                              Navigator.pushNamed(context, RoutesApp.decisions),
                         ),
                         _buildActionCard(
                           'Décisions publiées',
@@ -309,7 +296,8 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
                                           itemBuilder: (c, i) {
                                             final d = decisions[i];
                                             return ListTile(
-                                              leading: const Icon(Icons.campaign,
+                                              leading: const Icon(
+                                                  Icons.campaign,
                                                   color: Colors.orange),
                                               title: Text(d.titre),
                                               subtitle: Text(d.contenu),
@@ -319,7 +307,8 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
                                 ),
                                 actions: [
                                   TextButton(
-                                    onPressed: () => Navigator.of(context).pop(),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
                                     child: const Text('Fermer'),
                                   ),
                                 ],
@@ -345,6 +334,75 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
       ),
     );
   }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
+    String ancien = '';
+    String nouveau = '';
+    final api = ApiService();
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Changer le mot de passe'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Ancien mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.isEmpty) ? 'Champ requis' : null,
+                onChanged: (v) => ancien = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.length < 6) ? '6 caractères minimum' : null,
+                onChanged: (v) => nouveau = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(
+                    labelText: 'Confirmer le nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) => (v != nouveau)
+                    ? 'Les mots de passe ne correspondent pas'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Annuler')),
+          ElevatedButton(
+            onPressed: () async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              final ok =
+                  await api.changerMotDePasse(ancien: ancien, nouveau: nouveau);
+              if (!mounted) return;
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(ok
+                        ? 'Mot de passe modifié.'
+                        : 'Échec de la modification.')),
+              );
+            },
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showCrudDialog(BuildContext context, String type, int? etabId) {
     if (etabId == null) {
       // Affiche une erreur si l'id établissement est absent
@@ -408,7 +466,7 @@ class _DashboardEtablissementState extends State<DashboardEtablissement> {
       // Appeler le service pour envoyer l'avis à l'inspection
       print("auteur : " + auteurNom);
       final success = await RapportService().ajouterAvis(
-        rapportId: etabId!,
+        rapportId: etabId,
         contenu: result.trim(),
         auteurNom: auteurNom,
         type: 'ETAB_TO_INSPECTION',

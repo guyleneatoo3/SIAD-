@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
-import '../modeles/utilisateur.dart';
 
 class UtilisateursScreen extends StatefulWidget {
   const UtilisateursScreen({super.key});
@@ -33,7 +32,7 @@ class _UtilisateursScreenState extends State<UtilisateursScreen> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
-          
+
           final profil = snap.data;
           if (profil == null) {
             return const Center(
@@ -105,10 +104,12 @@ class _UtilisateursScreenState extends State<UtilisateursScreen> {
                           _buildInfoRow('Matricule', profil['matricule']),
                           const SizedBox(height: 8),
                         ],
-                        _buildInfoRow('Statut', profil['actif'] == true ? 'Actif' : 'Inactif'),
+                        _buildInfoRow('Statut',
+                            profil['actif'] == true ? 'Actif' : 'Inactif'),
                         if (profil['etablissementNom'] != null) ...[
                           const SizedBox(height: 8),
-                          _buildInfoRow('Établissement', profil['etablissementNom']),
+                          _buildInfoRow(
+                              'Établissement', profil['etablissementNom']),
                         ],
                       ],
                     ),
@@ -130,12 +131,7 @@ class _UtilisateursScreenState extends State<UtilisateursScreen> {
                         'Changer le mot de passe',
                         Icons.lock,
                         Colors.blue,
-                        () {
-                          // TODO: Implement password change
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Fonctionnalité à venir')),
-                          );
-                        },
+                        () => _showChangePasswordDialog(context),
                       ),
                       const SizedBox(height: 12),
                       _buildActionCard(
@@ -145,7 +141,8 @@ class _UtilisateursScreenState extends State<UtilisateursScreen> {
                         () {
                           // TODO: Implement account settings
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Fonctionnalité à venir')),
+                            const SnackBar(
+                                content: Text('Fonctionnalité à venir')),
                           );
                         },
                       ),
@@ -174,7 +171,8 @@ class _UtilisateursScreenState extends State<UtilisateursScreen> {
     );
   }
 
-  Widget _buildActionCard(String title, IconData icon, Color color, VoidCallback onTap) {
+  Widget _buildActionCard(
+      String title, IconData icon, Color color, VoidCallback onTap) {
     return Card(
       elevation: 2,
       child: ListTile(
@@ -185,6 +183,76 @@ class _UtilisateursScreenState extends State<UtilisateursScreen> {
         title: Text(title),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: onTap,
+      ),
+    );
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
+    String ancien = '';
+    String nouveau = '';
+    final api = ApiService();
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Changer le mot de passe'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Ancien mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.isEmpty) ? 'Champ requis' : null,
+                onChanged: (v) => ancien = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.length < 6) ? '6 caractères minimum' : null,
+                onChanged: (v) => nouveau = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(
+                    labelText: 'Confirmer le nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) => (v != nouveau)
+                    ? 'Les mots de passe ne correspondent pas'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              final ok =
+                  await api.changerMotDePasse(ancien: ancien, nouveau: nouveau);
+              if (!mounted) return;
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(ok
+                        ? 'Mot de passe modifié.'
+                        : 'Échec de la modification.')),
+              );
+            },
+            child: const Text('Enregistrer'),
+          ),
+        ],
       ),
     );
   }

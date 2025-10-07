@@ -26,6 +26,7 @@ class _DashboardAdminState extends State<DashboardAdmin> {
     }
     return [];
   }
+
   final ApiService _api = ApiService();
   late Future<Map<String, dynamic>?> _profilFuture;
   late Future<List<dynamic>> _usersFuture;
@@ -296,6 +297,26 @@ class _DashboardAdminState extends State<DashboardAdmin> {
                   context, RoutesApp.connexion, (route) => false);
             },
           ),
+          PopupMenuButton<String>(
+            onSelected: (value) async {
+              if (value == 'password') {
+                await _showChangePasswordDialog(context);
+              } else if (value == 'logout') {
+                Navigator.pushNamedAndRemoveUntil(
+                    context, RoutesApp.connexion, (route) => false);
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'password',
+                child: Text('Changer le mot de passe'),
+              ),
+              PopupMenuItem(
+                value: 'logout',
+                child: Text('Déconnexion'),
+              ),
+            ],
+          ),
         ],
       ),
       body: FutureBuilder<Map<String, dynamic>?>(
@@ -391,11 +412,13 @@ class _DashboardAdminState extends State<DashboardAdmin> {
                                   : ListView.separated(
                                       shrinkWrap: true,
                                       itemCount: decisions.length,
-                                      separatorBuilder: (c, i) => const Divider(),
+                                      separatorBuilder: (c, i) =>
+                                          const Divider(),
                                       itemBuilder: (c, i) {
                                         final d = decisions[i];
                                         return ListTile(
-                                          leading: const Icon(Icons.campaign, color: Colors.orange),
+                                          leading: const Icon(Icons.campaign,
+                                              color: Colors.orange),
                                           title: Text(d.titre),
                                           subtitle: Text(d.contenu),
                                         );
@@ -605,6 +628,74 @@ class _DashboardAdminState extends State<DashboardAdmin> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
+    String ancien = '';
+    String nouveau = '';
+    final api = ApiService();
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Changer le mot de passe'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Ancien mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.isEmpty) ? 'Champ requis' : null,
+                onChanged: (v) => ancien = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.length < 6) ? '6 caractères minimum' : null,
+                onChanged: (v) => nouveau = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(
+                    labelText: 'Confirmer le nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) => (v != nouveau)
+                    ? 'Les mots de passe ne correspondent pas'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Annuler')),
+          ElevatedButton(
+            onPressed: () async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              final ok =
+                  await api.changerMotDePasse(ancien: ancien, nouveau: nouveau);
+              if (!mounted) return;
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(ok
+                        ? 'Mot de passe modifié.'
+                        : 'Échec de la modification.')),
+              );
+            },
+            child: const Text('Enregistrer'),
+          ),
+        ],
       ),
     );
   }

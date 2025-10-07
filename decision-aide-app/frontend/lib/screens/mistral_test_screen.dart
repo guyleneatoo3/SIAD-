@@ -2,7 +2,7 @@ import 'package:decision_aide_frontend/modeles/questionnaire.dart';
 import 'package:decision_aide_frontend/services/questionnaire_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../services/mistral_service.dart';
+// import '../services/mistral_service.dart';
 import '../utils/mistral_test.dart';
 
 class MistralTestScreen extends StatefulWidget {
@@ -657,52 +657,37 @@ class _MistralTestScreenState extends State<MistralTestScreen> {
 
       switch (_selectedFunction) {
         case 'questions':
-          resultat = await MistralService.genererQuestions(
+          final gen = await QuestionnaireService().genererViaBackend(
             nombre: int.tryParse(_nombreController.text) ?? 5,
             type: _typeController.text,
-            niveau: _niveauController.text.isNotEmpty
-                ? _niveauController.text
-                : null,
-            matiere: _matiereController.text.isNotEmpty
-                ? _matiereController.text
-                : null,
-            destinataire: _destinataireController.text.isNotEmpty
-                ? _destinataireController.text
-                : null,
+            titre: _titreController.text.isNotEmpty
+                ? _titreController.text
+                : 'Questionnaire généré',
           );
+          if (gen != null) {
+            resultat = {
+              'success': true,
+              'questions': gen['contenu'] ?? gen['questions'] ?? '',
+            };
+          } else {
+            resultat = {
+              'success': false,
+              'error': 'Echec de la génération côté serveur.'
+            };
+          }
           break;
 
         case 'analyse':
-          resultat = await MistralService.analyserReponses(
-            reponsesJson: _reponsesController.text,
-            typeQuestionnaire: _typeController.text,
-            contexte: _contexteController.text.isNotEmpty
-                ? _contexteController.text
-                : null,
-          );
-          break;
+          // Option: déporter aussi l'analyse vers /api/inspection/analyser-reponses
+          throw Exception(
+              'Analyse côté client désactivée. Utiliser l’API backend /api/inspection/analyser-reponses.');
 
         case 'rapport':
-          resultat = await MistralService.genererRapportFinal(
-            analyseReponses: _reponsesController.text,
-            avisInspection: _avisController.text,
-            titre: _contexteController.text.isNotEmpty
-                ? _contexteController.text
-                : null,
-          );
-          break;
+          throw Exception(
+              'Rapport côté client désactivé. Utiliser l’API backend /api/inspection/generer-rapport.');
 
         case 'recommandations':
-          resultat = await MistralService.genererRecommandations(
-            contexte: _contexteController.text,
-            niveau: _niveauController.text.isNotEmpty
-                ? _niveauController.text
-                : null,
-            matiere: _matiereController.text.isNotEmpty
-                ? _matiereController.text
-                : null,
-          );
-          break;
+          throw Exception('Recommandations: expose une route backend dédiée.');
 
         default:
           throw Exception('Fonction non reconnue');

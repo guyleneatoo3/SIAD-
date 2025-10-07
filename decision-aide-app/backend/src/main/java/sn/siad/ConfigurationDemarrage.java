@@ -38,7 +38,8 @@ public class ConfigurationDemarrage {
                 Utilisateur insp = new Utilisateur();
                 insp.setNomComplet("Inspecteur Académique");
                 insp.setEmail("inspection@gmail.com");
-                    insp.setMotDePasse(encoder.encode("")); // Suppression de la ligne invalide
+                // Définir un mot de passe par défaut non vide pour éviter les échecs d'authentification
+                insp.setMotDePasse(encoder.encode("inspect123"));
                 insp.setRole(RoleUtilisateur.INSPECTION);
                 insp.setActif(true);
                 depotUtilisateur.save(insp);

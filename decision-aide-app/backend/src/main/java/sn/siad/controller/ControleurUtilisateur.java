@@ -54,9 +54,20 @@ public class ControleurUtilisateur { // Début de la classe
                                        "motDePasseInitial", defaultPassword)); 
     }
 
+    // Alias pour créer un utilisateur via POST /api/utilisateurs (compatibilité frontend)
+    @PostMapping
+    public ResponseEntity<?> creerUtilisateur(@RequestBody Utilisateur user) {
+        return ajouterUtilisateur(user);
+    }
+
     // -------------------------------------------------------------------------
     // Reste des méthodes existantes
     // -------------------------------------------------------------------------
+
+    @GetMapping
+    public ResponseEntity<?> listerUtilisateurs() {
+        return ResponseEntity.ok(depotUtilisateur.findAll());
+    }
 
     @GetMapping("/me")
     public ResponseEntity<?> moi(Authentication authentication) {
@@ -89,7 +100,7 @@ public class ControleurUtilisateur { // Début de la classe
                 .orElseGet(() -> depotUtilisateur.findByMatricule(identifiant).orElse(null));
         if (u == null) return ResponseEntity.badRequest().body(Map.of("message", "Utilisateur introuvable"));
         
-        // Construction du profil enrichi
+        // Construction du profil enrichi (structure simple pour le frontend)
         Map<String, Object> profil = new java.util.HashMap<>();
         profil.put("id", u.getId());
         profil.put("nomComplet", u.getNomComplet());
@@ -97,6 +108,11 @@ public class ControleurUtilisateur { // Début de la classe
         profil.put("role", u.getRole() != null ? u.getRole().name() : null);
         profil.put("actif", u.isActif());
         if (u.getEtablissement() != null) {
+            Map<String, Object> etab = new java.util.HashMap<>();
+            etab.put("id", u.getEtablissement().getId());
+            etab.put("nom", u.getEtablissement().getNom());
+            profil.put("etablissement", etab);
+            // Champs à plat couramment consommés par le frontend
             profil.put("etablissementId", u.getEtablissement().getId());
             profil.put("etablissementNom", u.getEtablissement().getNom());
         }
