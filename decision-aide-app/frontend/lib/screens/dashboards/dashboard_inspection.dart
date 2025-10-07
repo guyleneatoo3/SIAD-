@@ -2,8 +2,6 @@ import 'dart:convert';
 
 import 'package:decision_aide_frontend/modeles/decision.dart';
 import 'package:flutter/material.dart';
-import 'dart:convert';
-import '../../modeles/decision.dart';
 import '../../routes.dart';
 import '../../services/api_service.dart';
 import '../../services/rapport_service.dart';
@@ -33,6 +31,7 @@ class _DashboardInspectionState extends State<DashboardInspection> {
     }
     return [];
   }
+
   final ApiService _api = ApiService();
   late Future<Map<String, dynamic>?> _profilFuture;
   late Future<Map<String, dynamic>> _statsFuture;
@@ -44,6 +43,76 @@ class _DashboardInspectionState extends State<DashboardInspection> {
     _profilFuture = _api.profilActuel();
     _statsFuture = _api.getStatsDashboardInspection();
     _tousAvisFuture = RapportService().listerAvisParType('ETAB_TO_INSPECTION');
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
+    String ancien = '';
+    String nouveau = '';
+    final api = ApiService();
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Changer le mot de passe'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Ancien mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.isEmpty) ? 'Champ requis' : null,
+                onChanged: (v) => ancien = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration:
+                    const InputDecoration(labelText: 'Nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) =>
+                    (v == null || v.length < 6) ? '6 caractères minimum' : null,
+                onChanged: (v) => nouveau = v,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(
+                    labelText: 'Confirmer le nouveau mot de passe'),
+                obscureText: true,
+                validator: (v) => (v != nouveau)
+                    ? 'Les mots de passe ne correspondent pas'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              final ok =
+                  await api.changerMotDePasse(ancien: ancien, nouveau: nouveau);
+              if (!mounted) return;
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(ok
+                        ? 'Mot de passe modifié.'
+                        : 'Échec de la modification.')),
+              );
+            },
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -59,13 +128,25 @@ class _DashboardInspectionState extends State<DashboardInspection> {
             onPressed: () =>
                 Navigator.pushNamed(context, RoutesApp.utilisateurs),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Déconnexion',
-            onPressed: () {
-              Navigator.pushNamedAndRemoveUntil(
-                  context, RoutesApp.connexion, (route) => false);
+          PopupMenuButton<String>(
+            onSelected: (value) async {
+              if (value == 'password') {
+                await _showChangePasswordDialog(context);
+              } else if (value == 'logout') {
+                Navigator.pushNamedAndRemoveUntil(
+                    context, RoutesApp.connexion, (route) => false);
+              }
             },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'password',
+                child: Text('Changer le mot de passe'),
+              ),
+              PopupMenuItem(
+                value: 'logout',
+                child: Text('Déconnexion'),
+              ),
+            ],
           ),
         ],
       ),
@@ -187,11 +268,14 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                       : ListView.separated(
                                           shrinkWrap: true,
                                           itemCount: decisions.length,
-                                          separatorBuilder: (c, i) => const Divider(),
+                                          separatorBuilder: (c, i) =>
+                                              const Divider(),
                                           itemBuilder: (c, i) {
                                             final d = decisions[i];
                                             return ListTile(
-                                              leading: const Icon(Icons.campaign, color: Colors.orange),
+                                              leading: const Icon(
+                                                  Icons.campaign,
+                                                  color: Colors.orange),
                                               title: Text(d.titre),
                                               subtitle: Text(d.contenu),
                                             );
@@ -200,7 +284,8 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                 ),
                                 actions: [
                                   TextButton(
-                                    onPressed: () => Navigator.of(context).pop(),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
                                     child: const Text('Fermer'),
                                   ),
                                 ],
@@ -308,56 +393,104 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                                                         Text(rapport.contenu),
                                                         SizedBox(height: 24),
                                                         Row(
-                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .center,
                                                           children: [
                                                             ElevatedButton.icon(
-                                                              icon: Icon(Icons.save),
-                                                              label: Text('Enregistrer'),
-                                                              onPressed: () async {
-                                                                final success = await RapportService().creer(rapport);
-                                                                Navigator.pop(ctx);
-                                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                                  SnackBar(content: Text(success ? 'Rapport enregistré avec succès.' : 'Erreur lors de l\'enregistrement.')),
+                                                              icon: Icon(
+                                                                  Icons.save),
+                                                              label: Text(
+                                                                  'Enregistrer'),
+                                                              onPressed:
+                                                                  () async {
+                                                                final success =
+                                                                    await RapportService()
+                                                                        .creer(
+                                                                            rapport);
+                                                                Navigator.pop(
+                                                                    ctx);
+                                                                ScaffoldMessenger.of(
+                                                                        context)
+                                                                    .showSnackBar(
+                                                                  SnackBar(
+                                                                      content: Text(success
+                                                                          ? 'Rapport enregistré avec succès.'
+                                                                          : 'Erreur lors de l\'enregistrement.')),
                                                                 );
                                                               },
                                                             ),
                                                             SizedBox(width: 16),
                                                             ElevatedButton.icon(
-                                                              icon: Icon(Icons.send),
-                                                              label: Text('Partager'),
-                                                              onPressed: () async {
-                                                                Navigator.pop(ctx);
-                                                                final TextEditingController avisController = TextEditingController();
-                                                                final avis = await showDialog<String>(
-                                                                  context: context,
-                                                                  builder: (dialogCtx) => AlertDialog(
-                                                                    title: Text('Ajouter un avis (optionnel)'),
-                                                                    content: TextField(
-                                                                      controller: avisController,
-                                                                      decoration: InputDecoration(hintText: 'Votre avis (facultatif)'),
-                                                                      maxLines: 4,
+                                                              icon: Icon(
+                                                                  Icons.send),
+                                                              label: Text(
+                                                                  'Partager'),
+                                                              onPressed:
+                                                                  () async {
+                                                                Navigator.pop(
+                                                                    ctx);
+                                                                final TextEditingController
+                                                                    avisController =
+                                                                    TextEditingController();
+                                                                final avis =
+                                                                    await showDialog<
+                                                                        String>(
+                                                                  context:
+                                                                      context,
+                                                                  builder:
+                                                                      (dialogCtx) =>
+                                                                          AlertDialog(
+                                                                    title: Text(
+                                                                        'Ajouter un avis (optionnel)'),
+                                                                    content:
+                                                                        TextField(
+                                                                      controller:
+                                                                          avisController,
+                                                                      decoration:
+                                                                          InputDecoration(
+                                                                              hintText: 'Votre avis (facultatif)'),
+                                                                      maxLines:
+                                                                          4,
                                                                     ),
                                                                     actions: [
                                                                       TextButton(
-                                                                        onPressed: () => Navigator.pop(dialogCtx, null),
-                                                                        child: Text('Annuler'),
+                                                                        onPressed: () => Navigator.pop(
+                                                                            dialogCtx,
+                                                                            null),
+                                                                        child: Text(
+                                                                            'Annuler'),
                                                                       ),
                                                                       TextButton(
-                                                                        onPressed: () => Navigator.pop(dialogCtx, avisController.text),
-                                                                        child: Text('Partager'),
+                                                                        onPressed: () => Navigator.pop(
+                                                                            dialogCtx,
+                                                                            avisController.text),
+                                                                        child: Text(
+                                                                            'Partager'),
                                                                       ),
                                                                     ],
                                                                   ),
                                                                 );
                                                                 // Enregistre l'avis (même vide) lié à ce rapport
-                                                                await RapportService().ajouterAvis(
-                                                                  rapportId: rapport.id,
-                                                                  contenu: avis?.trim() ?? '',
-                                                                  auteurNom: nomComplet,
-                                                                  type: 'INSPECTION_TO_MINISTERE',
+                                                                await RapportService()
+                                                                    .ajouterAvis(
+                                                                  rapportId:
+                                                                      rapport
+                                                                          .id,
+                                                                  contenu:
+                                                                      avis?.trim() ??
+                                                                          '',
+                                                                  auteurNom:
+                                                                      nomComplet,
+                                                                  type:
+                                                                      'INSPECTION_TO_MINISTERE',
                                                                 );
-                                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                                  SnackBar(content: Text('Rapport partagé avec succès.')),
+                                                                ScaffoldMessenger.of(
+                                                                        context)
+                                                                    .showSnackBar(
+                                                                  SnackBar(
+                                                                      content: Text(
+                                                                          'Rapport partagé avec succès.')),
                                                                 );
                                                               },
                                                             ),
@@ -379,13 +512,7 @@ class _DashboardInspectionState extends State<DashboardInspection> {
                             ),
                           ),
                         ),
-                        _buildActionCard(
-                          'Décisions publiées',
-                          Icons.campaign,
-                          Colors.orange,
-                          () =>
-                              Navigator.pushNamed(context, RoutesApp.decisions),
-                        ),
+                        // Supprimé: doublon pour l'inspecteur (publication inaccessible)
                         _buildActionCard(
                           'Réponses',
                           Icons.assignment_turned_in,

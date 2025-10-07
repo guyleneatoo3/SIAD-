@@ -5,6 +5,7 @@ import sn.siad.model.Decision;
 import sn.siad.repository.DepotDecision;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ServiceDecision {
@@ -18,6 +19,10 @@ public class ServiceDecision {
     public List<Decision> lister() { return depot.findAll(); }
 
     public List<Decision> listerPubliees() { return depot.findByPublieTrue(); }
+
+    public Optional<Decision> trouverParId(Long id) { return depot.findById(id); }
+
+    public void supprimer(Long id) { depot.deleteById(id); }
 }
 
 

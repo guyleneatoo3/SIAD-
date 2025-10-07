@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../config/backend_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
@@ -92,7 +93,8 @@ class ApiService {
     );
   }
 
-  static const String baseUrl = 'http://localhost:8080';
+  // Utiliser une configuration centralisée
+  static const String baseUrl = BackendConfig.baseUrl;
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   static const String _tokenKey = 'jeton';
 
@@ -121,6 +123,12 @@ class ApiService {
       return jsonDecode(res.body) as Map<String, dynamic>;
     }
     return null;
+  }
+
+  // Petit helper pour récupérer rapidement le rôle courant
+  Future<String?> roleActuel() async {
+    final p = await profilActuel();
+    return p != null ? (p['role'] as String?) : null;
   }
 
   Future<Map<String, dynamic>?> connexion(
@@ -184,6 +192,18 @@ class ApiService {
     );
   }
 
+  // Changement de mot de passe pour l'utilisateur connecté
+  Future<bool> changerMotDePasse({
+    required String ancien,
+    required String nouveau,
+  }) async {
+    final res = await patch('/api/utilisateurs/mot-de-passe', {
+      'ancienMotDePasse': ancien,
+      'nouveauMotDePasse': nouveau,
+    });
+    return res.statusCode == 200;
+  }
+
   /// Modifie la date de validité d'un questionnaire
   Future<bool> modifierDateValiditeQuestionnaire(
       int id, DateTime dateFinPartage) async {
@@ -201,6 +221,10 @@ class ApiService {
   }
 
   Future<String> getRoleUtilisateur() async {
-    throw UnimplementedError('getRoleUtilisateur() has not been implemented.');
+    final role = await roleActuel();
+    if (role == null) {
+      throw Exception('Aucun utilisateur connecté');
+    }
+    return role;
   }
 }

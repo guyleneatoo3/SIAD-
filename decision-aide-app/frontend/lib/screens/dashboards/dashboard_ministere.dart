@@ -1,18 +1,6 @@
-  import 'package:decision_aide_frontend/services/rapport_service.dart';
 import 'package:flutter/material.dart';
 import '../../routes.dart';
 import '../../services/api_service.dart';
-
-  Future<List<Map<String, dynamic>>>? _commentairesInspectionFuture;
-
-  void _chargerCommentairesInspection(int rapportId) {
-    setState(() {
-      _commentairesInspectionFuture = RapportService().listerCommentairesInspection(rapportId);
-    });
-  }
-  
-  void setState(Null Function() param0) {
-  }
 
 class DashboardMinistere extends StatefulWidget {
   const DashboardMinistere({super.key});
@@ -24,6 +12,10 @@ class DashboardMinistere extends StatefulWidget {
 class _DashboardMinistereState extends State<DashboardMinistere> {
   final ApiService _api = ApiService();
   late Future<Map<String, dynamic>?> _profilFuture;
+  Future<List<Map<String, dynamic>>>? _commentairesInspectionFuture;
+
+  // Intentionally omitted a loader for commentaires d'inspection for now;
+  // when needed, set `_commentairesInspectionFuture` using RapportService().
 
   @override
   void initState() {
@@ -44,13 +36,25 @@ class _DashboardMinistereState extends State<DashboardMinistere> {
             onPressed: () =>
                 Navigator.pushNamed(context, RoutesApp.utilisateurs),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Déconnexion',
-            onPressed: () {
-              Navigator.pushNamedAndRemoveUntil(
-                  context, RoutesApp.connexion, (route) => false);
+          PopupMenuButton<String>(
+            onSelected: (value) async {
+              if (value == 'password') {
+                await _showChangePasswordDialog(context);
+              } else if (value == 'logout') {
+                Navigator.pushNamedAndRemoveUntil(
+                    context, RoutesApp.connexion, (route) => false);
+              }
             },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'password',
+                child: Text('Changer le mot de passe'),
+              ),
+              PopupMenuItem(
+                value: 'logout',
+                child: Text('Déconnexion'),
+              ),
+            ],
           ),
         ],
       ),
@@ -110,35 +114,44 @@ class _DashboardMinistereState extends State<DashboardMinistere> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                  // Section des avis de l'inspection
-                  const Text(
-                    'Avis de l\'inspection',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                // Section des avis de l'inspection
+                const Text(
+                  'Avis de l\'inspection',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 8),
-                  FutureBuilder<List<Map<String, dynamic>>>(
-                    future: _commentairesInspectionFuture,
-                    builder: (context, snap) {
-                      if (snap.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final commentaires = snap.data ?? [];
-                      if (commentaires.isEmpty) {
-                        return const Text('Aucun avis de l\'inspection pour ce rapport.');
-                      }
-                      return Column(
-                        children: commentaires.map((c) => Card(
-                          child: ListTile(
-                            title: Text(c['commentaire'] ?? ''),
-                            subtitle: Text('Inspection: ${c['inspectionNom'] ?? ''}'),
-                          ),
-                        )).toList(),
-                      );
-                    },
-                  ),
+                ),
+                const SizedBox(height: 8),
+                _commentairesInspectionFuture == null
+                    ? const Text(
+                        'Aucun avis de l\'inspection pour le moment.',
+                      )
+                    : FutureBuilder<List<Map<String, dynamic>>>(
+                        future: _commentairesInspectionFuture,
+                        builder: (context, snap) {
+                          if (snap.connectionState != ConnectionState.done) {
+                            return const Center(
+                                child: CircularProgressIndicator());
+                          }
+                          final commentaires = snap.data ?? [];
+                          if (commentaires.isEmpty) {
+                            return const Text(
+                                'Aucun avis de l\'inspection pour ce rapport.');
+                          }
+                          return Column(
+                            children: commentaires
+                                .map((c) => Card(
+                                      child: ListTile(
+                                        title: Text(c['commentaire'] ?? ''),
+                                        subtitle: Text(
+                                            'Inspection: ${c['inspectionNom'] ?? ''}'),
+                                      ),
+                                    ))
+                                .toList(),
+                          );
+                        },
+                      ),
 
                 // Section des actions principales
                 const Text(
@@ -279,6 +292,82 @@ class _DashboardMinistereState extends State<DashboardMinistere> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final ancienCtrl = TextEditingController();
+    final nouveauCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Changer le mot de passe'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: ancienCtrl,
+              obscureText: true,
+              decoration:
+                  const InputDecoration(labelText: 'Ancien mot de passe'),
+            ),
+            TextField(
+              controller: nouveauCtrl,
+              obscureText: true,
+              decoration:
+                  const InputDecoration(labelText: 'Nouveau mot de passe'),
+            ),
+            TextField(
+              controller: confirmCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                  labelText: 'Confirmer le nouveau mot de passe'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (nouveauCtrl.text != confirmCtrl.text) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                        'Le nouveau mot de passe et la confirmation ne correspondent pas.'),
+                  ),
+                );
+                return;
+              }
+              try {
+                await _api.changerMotDePasse(
+                  ancien: ancienCtrl.text,
+                  nouveau: nouveauCtrl.text,
+                );
+                if (context.mounted) {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Mot de passe modifié avec succès.'),
+                    ),
+                  );
+                }
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Échec du changement de mot de passe: $e'),
+                  ),
+                );
+              }
+            },
+            child: const Text('Enregistrer'),
+          ),
+        ],
       ),
     );
   }

@@ -25,6 +25,10 @@ public class ServiceQuestionnaire {
     public Questionnaire enregistrer(Questionnaire q) {
         return this.depot.save(q);
     }
+
+    public void supprimer(Long id) {
+        this.depot.deleteById(id);
+    }
 }
 
 

@@ -7,6 +7,7 @@ import sn.siad.model.Decision;
 import sn.siad.service.ServiceDecision;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/public/decisions-publiees")
@@ -31,7 +32,35 @@ public class ControleurDecision {
 
     @PostMapping
     @PreAuthorize("hasRole('MINISTERE')")
-    public ResponseEntity<Decision> creer(@RequestBody Decision d) { return ResponseEntity.ok(service.creer(d)); }
+    public ResponseEntity<Decision> creer(@RequestBody Decision d) {
+        return ResponseEntity.status(201).body(service.creer(d));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Decision> lire(@PathVariable Long id) {
+        Optional<Decision> opt = service.trouverParId(id);
+        return opt.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('MINISTERE')")
+    public ResponseEntity<Decision> mettreAJour(@PathVariable Long id, @RequestBody Decision d) {
+        Optional<Decision> opt = service.trouverParId(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+        Decision existant = opt.get();
+        if (d.getTitre() != null) existant.setTitre(d.getTitre());
+        if (d.getContenu() != null) existant.setContenu(d.getContenu());
+        existant.setPublie(d.isPublie());
+        return ResponseEntity.ok(service.creer(existant));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('MINISTERE')")
+    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+        if (service.trouverParId(id).isEmpty()) return ResponseEntity.notFound().build();
+        service.supprimer(id);
+        return ResponseEntity.noContent().build();
+    }
 
     @PatchMapping("/{id}/publication")
     @PreAuthorize("hasRole('MINISTERE')")

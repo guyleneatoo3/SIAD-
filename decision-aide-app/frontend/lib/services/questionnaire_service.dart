@@ -125,4 +125,19 @@ class QuestionnaireService {
     print("partage reponse: ${res.statusCode}");
     return res.statusCode == 200;
   }
+
+  /// Génère des questions côté backend (évite l'appel direct à l'API Mistral depuis le client)
+  Future<Map<String, dynamic>?> genererViaBackend({
+    required int nombre,
+    required String type,
+    required String titre,
+  }) async {
+    final path =
+        '/api/inspection/generer-questionnaire?nombre=$nombre&type=${Uri.encodeQueryComponent(type)}&titre=${Uri.encodeQueryComponent(titre)}';
+    final res = await _api.post(path, {});
+    if (res.statusCode == 200) {
+      return jsonDecode(res.body) as Map<String, dynamic>;
+    }
+    return null;
+  }
 }

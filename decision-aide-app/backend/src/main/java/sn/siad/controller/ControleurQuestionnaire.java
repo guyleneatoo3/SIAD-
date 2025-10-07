@@ -22,9 +22,36 @@ public class ControleurQuestionnaire {
     @GetMapping
     public List<Questionnaire> lister() { return service.lister(); }
 
+    // Ajout d'API complémentaires attendues par le frontend
+    @GetMapping("/{id}")
+    public ResponseEntity<Questionnaire> lire(@PathVariable Long id) {
+        Questionnaire q = service.trouverParId(id);
+        return q != null ? ResponseEntity.ok(q) : ResponseEntity.notFound().build();
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('INSPECTION')")
     public ResponseEntity<Questionnaire> creer(@RequestBody Questionnaire q) { return ResponseEntity.ok(service.creer(q)); }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('INSPECTION')")
+    public ResponseEntity<Questionnaire> mettreAJour(@PathVariable Long id, @RequestBody Questionnaire maj) {
+        Questionnaire existant = service.trouverParId(id);
+        if (existant == null) return ResponseEntity.notFound().build();
+        if (maj.getTitre() != null) existant.setTitre(maj.getTitre());
+        if (maj.getContenuJson() != null) existant.setContenuJson(maj.getContenuJson());
+        if (maj.getDestinataire() != null) existant.setDestinataire(maj.getDestinataire());
+        return ResponseEntity.ok(service.enregistrer(existant));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('INSPECTION')")
+    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+        Questionnaire existant = service.trouverParId(id);
+        if (existant == null) return ResponseEntity.notFound().build();
+        service.supprimer(id);
+        return ResponseEntity.noContent().build();
+    }
 
     @PatchMapping("/{id}/partage")
 @PreAuthorize("hasRole('INSPECTION')")

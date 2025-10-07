@@ -1,13 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <CustomBuild Include="C:\Users\ngago\Desktop\siadedu\decision-aide-app\frontend\build\windows\x64\CMakeFiles\5819ad816812faab902a4f15495a3798\generate.stamp.rule">
+    <CustomBuild Include="C:\Users\USER\Desktop\diana\SIAD-\decision-aide-app\frontend\build\windows\x64\CMakeFiles\f09667bedf6dffb2d4cfdc318f316a3f\generate.stamp.rule">
       <Filter>CMake Rules</Filter>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="CMake Rules">
-      <UniqueIdentifier>{9BCACF1F-FFAF-3507-A4FC-DD19356B4D8C}</UniqueIdentifier>
+      <UniqueIdentifier>{84FAF3F3-F428-388D-A60A-DF226AACE007}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
